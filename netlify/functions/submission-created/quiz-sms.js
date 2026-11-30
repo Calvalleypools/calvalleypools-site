@@ -91,6 +91,47 @@ function servicesFrom(data) {
   return "";
 }
 
+function areaCode(value) {
+  var v = String(value || "").trim().toLowerCase();
+  if (v === "in" || v === "inside weekly area") return "in";
+  if (v === "out" || v === "outside weekly area") return "out";
+  return "";
+}
+
+function waterCode(value) {
+  var v = String(value || "").trim().toLowerCase();
+  if (v === "green" || v === "cloudy" || v === "clear") return v;
+  return "";
+}
+
+/* Zip classification wins when it can decide. A 93306 lead has no east
+   answer in the email, so the readable service area stands. */
+function leadArea(data) {
+  var east = data.east_of_morning || data.east || "";
+  var classified = quote.classifyZip(data.zip, east);
+  if (classified.ok && classified.area) return classified.area;
+  return areaCode(data.service_area || data.area) || "out";
+}
+
+function leadWater(data) {
+  return waterCode(data.water_condition || data.water);
+}
+
+/* Quote Desk still receives the codes it already understood. The email
+   only contains the readable names that were actually submitted. */
+function leadForDesk(data) {
+  var src = data && typeof data === "object" ? data : {};
+  var out = {};
+  Object.keys(src).forEach(function (key) { out[key] = src[key]; });
+  var area = leadArea(src);
+  var water = leadWater(src);
+  var codes = quote.serviceKeys(servicesFrom(src));
+  if (area && out.area !== "in" && out.area !== "out") out.area = area;
+  if (water && !waterCode(out.water)) out.water = water;
+  if (codes.length && String(out.service_list || "").trim() === "") out.service_list = codes.join(", ");
+  return out;
+}
+
 function buildBody(lead) {
   var who = firstName(lead.name);
   var phrase = quote.servicePhrase(lead.services);
@@ -156,11 +197,8 @@ function decideText(input) {
   if (!to) return { action: "skip", reason: "bad-phone" };
   if (to === from) return { action: "skip", reason: "to-is-from" };
 
-  var east = data.east_of_morning || data.east || "";
-  var classified = quote.classifyZip(data.zip, east);
-  var area = data.area === "in" || data.area === "out" ? data.area : "out";
-  if (classified.ok && classified.area) area = classified.area;
-  var water = String(data.water || "").trim().toLowerCase();
+  var area = leadArea(data);
+  var water = leadWater(data);
   var address = oneLine(data.address);
   var missing = addressLooksMissing(address);
   var services = servicesFrom(data);
@@ -282,7 +320,7 @@ async function forwardQuoteDesk(payload, env, fetchImpl, log) {
     var body = JSON.stringify({
       id: payload.id,
       form_name: payload.form_name || (payload.data && payload.data["form-name"]) || "",
-      data: payload.data || {}
+      data: leadForDesk(payload.data || {})
     });
     var headers = {
       "content-type": "application/json",
@@ -411,6 +449,7 @@ module.exports = {
   addressLooksMissing: addressLooksMissing,
   buildMessage: buildMessage,
   decideText: decideText,
+  leadForDesk: leadForDesk,
   createHandler: createHandler,
   readBody: readBody,
   extractPayload: extractPayload,

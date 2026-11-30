@@ -21,6 +21,51 @@
     return form.elements.namedItem(name);
   }
 
+  function codeInput(id) {
+    return document.getElementById(id);
+  }
+
+  var WATER_LABEL = { green: "Green", cloudy: "Cloudy", clear: "Clear" };
+  var AREA_LABEL = { in: "Inside weekly area", out: "Outside weekly area" };
+  var SERVICE_LABEL = {
+    weekly: "Weekly service",
+    green: "Green-to-clean",
+    repairs: "Repairs",
+    equipment: "Equipment",
+    tile: "Tile cleaning",
+    drain: "Drain and clean"
+  };
+
+  function serviceBoxes() {
+    var selector = codeInput("area-code").value === "out"
+      ? "#step-out input[data-service]"
+      : "#step-services input[data-service]";
+    return form.querySelectorAll(selector);
+  }
+
+  function checkedServiceCodes() {
+    var codes = [];
+    var boxes = serviceBoxes();
+    for (var i = 0; i < boxes.length; i++) {
+      if (boxes[i].checked && !boxes[i].disabled) codes.push(boxes[i].getAttribute("data-service"));
+    }
+    return codes;
+  }
+
+  function syncReadable() {
+    var water = codeInput("water-code").value;
+    var area = codeInput("area-code").value;
+    field("water_condition").value = WATER_LABEL[water] || "";
+    field("service_area").value = AREA_LABEL[area] || "";
+    var codes = checkedServiceCodes();
+    var labels = [];
+    CVPSQuote.serviceKeys(codes.join(",")).forEach(function (key) {
+      if (SERVICE_LABEL[key]) labels.push(SERVICE_LABEL[key]);
+    });
+    field("services").value = labels.join(", ");
+    return codes;
+  }
+
   function show(name) {
     current = name;
     Object.keys(steps).forEach(function (key) {
@@ -75,10 +120,11 @@
   }
 
   function applyArea(result) {
-    field("area").value = result.area || "";
-    field("east_of_morning").value = result.east || "";
-    field("verify_93306").value = result.verify93306 ? CVPSQuote.VERIFY_FLAG : "";
+    codeInput("area-code").value = result.area || "";
+    codeInput("east-answer").value = result.east || "";
+    codeInput("verify-93306").value = result.verify93306 ? CVPSQuote.VERIFY_FLAG : "";
     setServiceGroup(result.area);
+    syncReadable();
     if (result.area === "in") show("services");
     else if (result.area === "out") show("out");
   }
@@ -87,7 +133,7 @@
     clearZipError();
     var zip = field("zip").value.replace(/\D/g, "").slice(0, 5);
     field("zip").value = zip;
-    var result = CVPSQuote.classifyZip(zip, field("east_of_morning").value);
+    var result = CVPSQuote.classifyZip(zip, codeInput("east-answer").value);
     if (!result.ok) {
       var err = document.getElementById("zip-error");
       if (err) err.textContent = result.error;
@@ -111,7 +157,8 @@
   document.querySelectorAll("[data-water]").forEach(function (btn) {
     btn.addEventListener("click", function () {
       var water = btn.getAttribute("data-water");
-      field("water").value = water;
+      codeInput("water-code").value = water;
+      syncReadable();
       document.querySelectorAll("[data-water]").forEach(function (other) {
         other.setAttribute("aria-pressed", other === btn ? "true" : "false");
       });
@@ -131,8 +178,8 @@
     if (field("zip").value !== digits) field("zip").value = digits;
     clearZipError();
     if (digits !== CVPSQuote.BORDER_ZIP) {
-      field("east_of_morning").value = "";
-      field("verify_93306").value = "";
+      codeInput("east-answer").value = "";
+      codeInput("verify-93306").value = "";
       var east = document.getElementById("east");
       if (east) east.hidden = true;
     }
@@ -140,8 +187,8 @@
 
   document.querySelectorAll("[data-east]").forEach(function (btn) {
     btn.addEventListener("click", function () {
-      field("east_of_morning").value = btn.getAttribute("data-east");
-      var result = CVPSQuote.classifyZip(field("zip").value.trim(), field("east_of_morning").value);
+      codeInput("east-answer").value = btn.getAttribute("data-east");
+      var result = CVPSQuote.classifyZip(field("zip").value.trim(), codeInput("east-answer").value);
       if (result.needsEast || !result.area) return;
       applyArea(result);
     });
@@ -154,15 +201,16 @@
   });
 
   document.getElementById("contact-back").addEventListener("click", function () {
-    show(field("area").value === "out" ? "out" : "services");
+    show(codeInput("area-code").value === "out" ? "out" : "services");
   });
 
   document.getElementById("out-next").addEventListener("click", function () {
+    syncReadable();
     show("contact");
   });
 
   document.getElementById("services-next").addEventListener("click", function () {
-    var codes = checkedServices();
+    var codes = checkedServiceCodes();
     var err = document.getElementById("services-error");
     if (!codes.length) {
       if (err) err.textContent = "Choose at least one.";
@@ -171,21 +219,9 @@
       return;
     }
     if (err) err.textContent = "";
+    syncReadable();
     show("contact");
   });
-
-  function checkedServices() {
-    var selector = field("area").value === "out"
-      ? '#step-out input[name="services"]'
-      : '#step-services input[name="services"]';
-    var codes = [];
-    var boxes = form.querySelectorAll(selector);
-    for (var i = 0; i < boxes.length; i++) {
-      if (boxes[i].checked && !boxes[i].disabled) codes.push(boxes[i].value);
-    }
-    field("service_list").value = codes.join(", ");
-    return codes;
-  }
 
   function setError(id, input, message) {
     var el = document.getElementById(id);
@@ -216,11 +252,11 @@
     setError("address-error", address, "");
     setError("consent-error", consent, "");
 
-    if (!field("water").value) {
+    if (!codeInput("water-code").value) {
       show("water");
       return false;
     }
-    if (!field("area").value) {
+    if (!codeInput("area-code").value) {
       show("zip");
       return false;
     }
@@ -252,7 +288,7 @@
     var params = new URLSearchParams();
     if (clean) params.set("name", clean);
     if (codes.length) params.set("services", codes.join(","));
-    var path = CVPSQuote.thanksPath(field("area").value, field("water").value, codes.join(","));
+    var path = CVPSQuote.thanksPath(codeInput("area-code").value, codeInput("water-code").value, codes.join(","));
     var qs = params.toString();
     return path + (qs ? "?" + qs : "");
   }
@@ -262,8 +298,8 @@
       sessionStorage.setItem("cvps-quiz", JSON.stringify({
         name: field("name").value.trim(),
         services: codes.join(","),
-        water: field("water").value,
-        area: field("area").value
+        water: codeInput("water-code").value,
+        area: codeInput("area-code").value
       }));
     } catch (err) {}
   }
@@ -295,7 +331,7 @@
     if (field("bot") && field("bot").value) return;
     if (!validateContact()) return;
 
-    var codes = checkedServices();
+    var codes = syncReadable();
     var url = thanksUrl(codes);
     form.setAttribute("action", url.split("?")[0]);
     remember(codes);
