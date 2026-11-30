@@ -101,6 +101,79 @@ test("message variants match the spec", function () {
   assert.equal(/\$|price/i.test(servicesOnly.content), false);
 });
 
+test("readable email fields drive the same text", function () {
+  var inside = sms.decideText({
+    data: lead({
+      area: undefined,
+      water: undefined,
+      service_area: "Inside weekly area",
+      water_condition: "Green",
+      services: "Weekly service, Green-to-clean"
+    }),
+    env: prodEnv(),
+    now: noon()
+  });
+  assert.equal(inside.variant, "in-green");
+  assert.match(inside.content, /for weekly pool service and green pool cleanup\. /);
+
+  var cloudy = sms.decideText({
+    data: lead({
+      area: undefined,
+      water: undefined,
+      zip: "93314",
+      service_area: "Inside weekly area",
+      water_condition: "Cloudy",
+      services: "Weekly service"
+    }),
+    env: prodEnv(),
+    now: noon()
+  });
+  assert.equal(cloudy.variant, "in-cloudy");
+
+  var border = sms.decideText({
+    data: lead({
+      area: undefined,
+      water: undefined,
+      zip: "93306",
+      service_area: "Inside weekly area",
+      water_condition: "Clear",
+      services: "Weekly service"
+    }),
+    env: prodEnv(),
+    now: noon()
+  });
+  assert.equal(border.variant, "in-clear");
+
+  var outside = sms.decideText({
+    data: lead({
+      area: undefined,
+      water: undefined,
+      zip: "93306",
+      service_area: "Outside weekly area",
+      water_condition: "Green",
+      services: "Repairs, Tile cleaning"
+    }),
+    env: prodEnv(),
+    now: noon()
+  });
+  assert.equal(outside.variant, "out");
+  assert.match(outside.content, /for repairs and tile cleaning\. /);
+
+  var tampered = sms.decideText({
+    data: lead({
+      area: undefined,
+      water: undefined,
+      zip: "93301",
+      service_area: "Inside weekly area",
+      water_condition: "Green",
+      services: "Weekly service"
+    }),
+    env: prodEnv(),
+    now: noon()
+  });
+  assert.equal(tampered.variant, "out");
+});
+
 test("93306 not sure is out of area, yes is in area", function () {
   var unsure = sms.decideText({
     data: lead({ zip: "93306", area: "in", east_of_morning: "not-sure" }),
@@ -207,6 +280,51 @@ function deskEnv(extra) {
     QUOTE_DESK_INTAKE_SECRET: "desk-secret"
   }, extra || {});
 }
+
+test("quote desk gets codes derived from the readable fields", async function () {
+  var calls = [];
+  var handler = sms.createHandler({
+    env: deskEnv({
+      CONTEXT: "production",
+      QUO_API_KEY: "test-key",
+      QUO_FROM_NUMBER: "+16617480859"
+    }),
+    now: function () { return noon(); },
+    log: function () {},
+    fetch: function (url, init) {
+      calls.push({ url: url, init: init });
+      var status = url.indexOf("quote-desk") !== -1 ? 201 : 202;
+      return Promise.resolve({ status: status, text: function () { return Promise.resolve(""); } });
+    }
+  });
+  var data = {
+    name: "Sarah",
+    phone: "(661) 555-0100",
+    email: "sarah@example.com",
+    zip: "93311",
+    address: "1234 Stockdale Hwy, Bakersfield, CA 93311",
+    consent: "Yes",
+    service_area: "Inside weekly area",
+    water_condition: "Green",
+    services: "Weekly service, Green-to-clean"
+  };
+  var result = await handler({
+    body: JSON.stringify({ payload: { id: "sub-readable", form_name: "pool-quiz", data: data } })
+  });
+  assert.equal(result.body, "sent");
+  var desk = calls.filter(function (call) { return call.url.indexOf("quote-desk") !== -1; })[0];
+  var forwarded = JSON.parse(desk.init.body);
+  assert.equal(forwarded.data.service_area, "Inside weekly area");
+  assert.equal(forwarded.data.water_condition, "Green");
+  assert.equal(forwarded.data.services, "Weekly service, Green-to-clean");
+  assert.equal(forwarded.data.area, "in");
+  assert.equal(forwarded.data.water, "green");
+  assert.equal(forwarded.data.service_list, "weekly, green");
+  assert.equal(Object.prototype.hasOwnProperty.call(forwarded.data, "east_of_morning"), false);
+  assert.equal(Object.prototype.hasOwnProperty.call(forwarded.data, "verify_93306"), false);
+  assert.equal(JSON.stringify(forwarded).includes("desk-secret"), false);
+  assert.equal(JSON.stringify(forwarded).includes("desk-key"), false);
+});
 
 test("quote desk is skipped when any env var is missing, and the text path still runs", async function () {
   var calls = [];

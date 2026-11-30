@@ -41,6 +41,16 @@ test("zip must be five digits", function () {
   });
 });
 
+test("readable service labels map back to the same phrases", function () {
+  assert.deepEqual(quote.serviceKeys("Weekly service, Green-to-clean"), ["weekly", "green"]);
+  assert.equal(
+    quote.servicePhrase("Weekly service, Green-to-clean, Drain and clean"),
+    "weekly pool service, green pool cleanup, and drain & clean"
+  );
+  assert.equal(quote.thanksPath("in", "clear", "weekly"), "/thanks-in-clear/");
+  assert.equal(quote.thanksPath("out", "green", "repairs"), "/thanks-out/");
+});
+
 test("thank-you copy matches the spec, with the first name when we have one", function () {
   assert.deepEqual(quote.thankYou("in-green", "Sarah", ""), {
     title: "Got it, Sarah. Let's kill the green.",

@@ -62,7 +62,7 @@
   function serviceKey(value) {
     var key = String(value || "").trim().toLowerCase();
     if (key === "weekly" || key === "weekly service" || key === "weekly pool service") return "weekly";
-    if (key === "green" || key === "green pool cleanup" || key === "green cleanup") return "green";
+    if (key === "green" || key === "green pool cleanup" || key === "green cleanup" || key === "green-to-clean" || key === "green to clean") return "green";
     if (key === "repair" || key === "repairs") return "repairs";
     if (key === "equipment") return "equipment";
     if (key === "tile" || key === "tile cleaning") return "tile";

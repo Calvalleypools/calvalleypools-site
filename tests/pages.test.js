@@ -71,9 +71,13 @@ test("quiz pages are noindex and not linked from the site", function () {
   assert.match(emailTag[0], /type="email"/);
   assert.equal(/required/.test(emailTag[0]), false);
   assert.match(read("quote/index.html"), /Email \(optional\)/);
-  ["name", "phone", "address", "consent", "services", "water", "zip", "area", "verify_93306"].forEach(function (field) {
+  ["name", "phone", "email", "address", "consent", "zip", "water_condition", "service_area", "services", "subject"].forEach(function (field) {
     assert.match(read("quote/index.html"), new RegExp("name=\"" + field + "\""));
   });
+  ["water", "area", "east_of_morning", "verify_93306", "service_list"].forEach(function (field) {
+    assert.equal(read("quote/index.html").includes("name=\"" + field + "\""), false, field);
+  });
+  assert.equal(read("quote/index.html").match(/name="services"/g).length, 1);
   assert.match(read("robots.txt"), /Disallow: \/thanks-services\//);
   ["in-green", "in-cloudy", "in-clear", "out", "services"].forEach(function (kind) {
     var matches = htmlFiles.filter(function (file) {
@@ -122,7 +126,12 @@ test("contact page sends people to the quiz", function () {
   assert.equal(/licensed/i.test(contact), false);
   assert.equal(/661-748|748-0859|16617480859/.test(contact), false);
   var quiz = read("quote/index.html");
-  assert.match(quiz, /<input type="hidden" name="subject" data-remove-prefix value="New quiz lead - Cal Valley Pool &amp; Spa">/);
+  assert.match(quiz, /<input type="hidden" name="subject" data-remove-prefix value="New quiz lead - Cal Valley Pool and Spa">/);
+  assert.match(quiz, /name="water_condition"/);
+  assert.match(quiz, /name="service_area"/);
+  assert.equal(quiz.includes("name=\"east_of_morning\""), false);
+  assert.equal(quiz.includes("name=\"verify_93306\""), false);
+  assert.equal(quiz.includes("name=\"service_list\""), false);
   htmlFiles.forEach(function (file) {
     var html = fs.readFileSync(file, "utf8");
     assert.equal(/name="pool-quote"|value="pool-quote"/.test(html), false, path.relative(root, file));
