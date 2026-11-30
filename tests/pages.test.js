@@ -109,6 +109,26 @@ test("homepage hero has a quiz button and a text button", function () {
   assert.equal(/licensed/i.test(home), false);
 });
 
+test("contact page sends people to the quiz", function () {
+  var contact = read("contact/index.html");
+  assert.equal(contact.includes("pool-quote"), false);
+  assert.equal(/<form\b/i.test(contact), false);
+  assert.equal(/Request your quote|Send quote request/i.test(contact), false);
+  assert.match(contact, /<div class="quote-panel"><h2>Get your quote<\/h2><p>Tell us about your pool\. It takes about a minute\.<\/p><a class="button" href="\/quote\/">Get your quote ↗<\/a><\/div>/);
+  assert.match(contact, /href="tel:\+16617479184"/);
+  assert.match(contact, /href="sms:\+16617479184"/);
+  assert.match(contact, /href="mailto:brandon@calvalleypools.com"/);
+  assert.match(contact, /661-747-9184/);
+  assert.equal(/licensed/i.test(contact), false);
+  assert.equal(/661-748|748-0859|16617480859/.test(contact), false);
+  var quiz = read("quote/index.html");
+  assert.match(quiz, /<input type="hidden" name="subject" data-remove-prefix value="New quiz lead - Cal Valley Pool &amp; Spa">/);
+  htmlFiles.forEach(function (file) {
+    var html = fs.readFileSync(file, "utf8");
+    assert.equal(/name="pool-quote"|value="pool-quote"/.test(html), false, path.relative(root, file));
+  });
+});
+
 test("quote calls to action point at the quiz", function () {
   htmlFiles.forEach(function (file) {
     var html = fs.readFileSync(file, "utf8");
