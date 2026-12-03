@@ -113,12 +113,16 @@ test("homepage hero has a quiz button and a text button", function () {
   assert.equal(/licensed/i.test(home), false);
 });
 
-test("contact page sends people to the quiz", function () {
+test("contact page shows the Triton lead form and keeps a quiz rollback CTA", function () {
   var contact = read("contact/index.html");
   assert.equal(contact.includes("pool-quote"), false);
   assert.equal(/<form\b/i.test(contact), false);
   assert.equal(/Request your quote|Send quote request/i.test(contact), false);
-  assert.match(contact, /<div class="quote-panel"><h2>Get your quote<\/h2><p>Tell us about your pool\. It takes about a minute\.<\/p><a class="button" href="\/quote\/">Get your quote ↗<\/a><\/div>/);
+  assert.match(contact, /view\.poolportal\.co\/embed-forms\/01M8WP9PKK9AMSWSZM0FX6R4RM/);
+  assert.match(contact, /<h2>Get your free quote<\/h2>/);
+  assert.match(contact, /<a class="button" href="tel:\+16617479184">661-747-9184<\/a>/);
+  assert.match(contact, /open it in a new tab/);
+  assert.match(contact, /<h2>Get your quote<\/h2><p>Tell us about your pool\. It takes about a minute\.<\/p><a class="button" href="\/quote\/">Get your quote ↗<\/a>/);
   assert.match(contact, /href="tel:\+16617479184"/);
   assert.match(contact, /href="sms:\+16617479184"/);
   assert.match(contact, /href="mailto:brandon@calvalleypools.com"/);
@@ -148,4 +152,19 @@ test("quote calls to action point at the quiz", function () {
     assert.match(html, /<div class="mobile-cta"><a href="tel:\+16617479184">Call now<\/a><a href="\/quote\/">Get a quote (?:↗|&#8599;)<\/a><\/div>/, rel);
     assert.match(html, /<a class="button small" href="\/quote\/">Get a quote<\/a>/);
   });
+});
+
+test("quote page shows the Triton form and keeps the quiz behind a switch", function () {
+  var quiz = read("quote/index.html");
+  var config = read("quote-form-config.js");
+  assert.match(config, /window\.CVPS_LEAD_FORM = "triton"/);
+  assert.match(quiz, /quote-form-config\.js/);
+  assert.match(quiz, /view\.poolportal\.co\/embed-forms\/01M8WP9PKK9AMSWSZM0FX6R4RM/);
+  assert.match(quiz, /<h1>Get your free quote<\/h1>/);
+  assert.match(quiz, /<a class="button" href="tel:\+16617479184">661-747-9184<\/a>/);
+  assert.match(quiz, /id="quiz-legacy"/);
+  assert.match(quiz, /name="pool-quiz"/);
+  assert.match(quiz, /open it in a new tab/);
+  assert.equal(/licensed/i.test(quiz), false);
+  assert.equal(/\$\d/.test(quiz), false);
 });
