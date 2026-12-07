@@ -41,3 +41,37 @@ p .text-link{display:inline;margin-top:0}
 .quote-panel p{margin:0;font-size:16px;max-width:36ch}
 .quote-panel .button{display:block;width:100%;margin-top:22px;padding:18px 25px;text-align:center;font-size:16px}
 @media(max-width:760px){.quote-panel{padding:25px}}
+
+/* Weekly ZIP map. Navy and blue match the live map. Popups stay inside the card. */
+.cv-map{position:relative;border-radius:12px;overflow:hidden;background:#dcecf5;isolation:isolate}
+.cv-map-canvas{width:100%;height:320px;background:#dcecf5}
+.cv-map.is-ready .cv-map-canvas{background:#dcecf5}
+.cv-map.is-error .cv-map-canvas{height:120px}
+.cv-map-note{margin:12px 0 0;font-size:14px;line-height:1.45;color:#0A2646}
+.cv-map-nojs{margin:0;padding:12px;font-size:14px;color:#0A2646}
+.cv-map-toggle{position:absolute;z-index:500;right:10px;top:10px;padding:8px 12px;border:0;border-radius:999px;background:#0A2646;color:#fff;font:600 14px/1.2 Arial,Helvetica,sans-serif;box-shadow:0 3px 10px rgba(10,38,70,.35);cursor:pointer;min-height:40px}
+.cv-map-toggle[hidden]{display:none}
+.cv-map-toggle.is-on{background:#00729C}
+.cv-map .leaflet-container{font-family:Arial,Helvetica,sans-serif;background:#dcecf5;font-size:14px}
+.cv-map-zip{pointer-events:none}
+.cv-map-zip span{position:absolute;transform:translate(-50%,-50%);padding:3px 9px;border-radius:999px;background:#0A2646;color:#fff;font:700 12px/1.2 Arial,Helvetica,sans-serif;white-space:nowrap;box-shadow:0 2px 6px rgba(10,38,70,.35)}
+.cv-map-section{padding-top:0;padding-bottom:12px}
+.cv-map-section .cv-map-canvas{height:380px}
+.zip--map{padding:14px;gap:12px;background:#f4f8fb;color:#0A2646;border-color:#2e5580}
+.zip--map .zip-copy{display:flex;flex-direction:column;justify-content:center;padding:2px 8px 6px}
+.zip--map .zip-copy>span{font-size:10px;letter-spacing:2px;color:#00729C}
+.zip--map .zip-copy p{margin:6px 0 10px;color:#0A2646;font-size:14px}
+.cv-map .leaflet-popup.cv-map-popup{max-width:min(300px,calc(85vw - 16px))}
+.cv-map .leaflet-popup-content-wrapper{background:#fff;color:#0A2646;border-radius:8px;box-shadow:0 3px 12px rgba(10,38,70,.28)}
+.cv-map .leaflet-popup-content{margin:8px 20px 8px 10px;font-size:14px;line-height:1.4;color:#0A2646}
+.cv-map .leaflet-popup-scrolled{max-height:160px;overflow-y:auto}
+.cv-map .leaflet-popup-content strong,.cv-map .leaflet-tooltip.cv-map-tip strong{font-size:14px;font-weight:700;line-height:1.35;letter-spacing:0}
+.cv-map .leaflet-popup-content a{color:#00729C;font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.cv-map .leaflet-popup-tip{background:#fff}
+.cv-map .leaflet-container a.leaflet-popup-close-button{color:#0A2646;font-size:18px;width:22px;height:22px;padding:2px 4px 0 0}
+.cv-map .leaflet-tooltip.cv-map-tip{width:min(260px,calc(85vw - 24px));max-width:min(260px,calc(85vw - 24px));white-space:normal;font:500 14px/1.4 Arial,Helvetica,sans-serif;color:#0A2646;background:#fff;border:1px solid #00729C;border-radius:8px;padding:6px 8px;box-shadow:0 3px 12px rgba(10,38,70,.25)}
+@media(max-width:760px){
+.cv-map-canvas{height:300px}
+.cv-map-section .cv-map-canvas{height:320px}
+.cv-map .leaflet-popup.cv-map-popup,.cv-map .leaflet-tooltip.cv-map-tip{max-width:min(300px,calc(85vw - 16px))}
+}

@@ -44,6 +44,31 @@ function installGoogleAds(win, id, label) {
   return true;
 }
 
+/* meta-contact-start
+ * fbq is created by the Meta Pixel snippet in each page head.
+ * A click queues Contact even if fbevents.js is still loading.
+ */
+function isContactLink(href) {
+  return typeof href === "string" && (href.indexOf("tel:") === 0 || href.indexOf("sms:") === 0);
+}
+
+function trackContactClicks(doc, win) {
+  if (!doc || typeof doc.addEventListener !== "function") return false;
+  doc.addEventListener("click", function (event) {
+    var node = event && event.target;
+    var link = null;
+    while (node && node !== doc) {
+      if (node.tagName === "A") { link = node; break; }
+      node = node.parentNode;
+    }
+    if (!link || typeof link.getAttribute !== "function") return;
+    if (!isContactLink(link.getAttribute("href") || "")) return;
+    if (win && typeof win.fbq === "function") win.fbq("track", "Contact");
+  });
+  return true;
+}
+
 if (typeof window !== "undefined" && window.document) {
   installGoogleAds(window, GOOGLE_ADS_ID, QUIZ_CONVERSION_LABEL);
+  trackContactClicks(window.document, window);
 }
