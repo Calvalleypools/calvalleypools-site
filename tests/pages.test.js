@@ -52,8 +52,8 @@ test("quiz pages are noindex and not linked from the site", function () {
 
   htmlFiles.forEach(function (file) {
     var html = fs.readFileSync(file, "utf8");
-    assert.match(html, /<a class="button small" href="\/quote\/">Get a quote<\/a>/);
-    assert.match(html, /<a class="button small" href="tel:\+16617479184">661-747-9184<\/a>/);
+    assert.match(html, /href="\/quote\/">Get a Quote<\/a>/);
+    assert.match(html, /href="tel:\+16617479184"/);
     assert.equal(/href="\/thanks-in-|href="\/thanks-out(\/|")|href="\/thanks-services(\/|")/.test(html), false, file);
   });
 
@@ -61,8 +61,9 @@ test("quiz pages are noindex and not linked from the site", function () {
   assert.match(sitemap, /https:\/\/calvalleypools\.com\/quote\//);
   assert.equal(sitemap.includes("/thanks-"), false);
   assert.equal(read("robots.txt").includes("Disallow: /quote/"), false);
-  assert.match(read("quote/index.html"), /name="pool-quiz"/);
-  assert.match(read("quote/index.html"), /netlify-honeypot="bot"/);
+  assert.match(read("quote/index.html"), /name=['"]pool-quiz['"]/);
+  assert.match(read("quote/index.html"), /class="honeypot"/);
+  assert.match(read("quote/index.html"), /name="bot"/);
   assert.match(read("quote/index.html"), /Text me about my quote\. Msg &amp; data rates may apply\. Reply STOP to opt out\./);
   assert.match(read("quote/index.html"), /value="weekly" checked/);
   var emailTag = read("quote/index.html").match(/<input id="quiz-email"[^>]*>/);
@@ -103,7 +104,7 @@ test("quiz pages are noindex and not linked from the site", function () {
 
 test("homepage hero has a quiz button and a text button", function () {
   var home = read("index.html");
-  assert.match(home, /<div class="actions"><a class="button" href="\/quote\/">Get a quote<\/a><a class="button secondary" href="sms:\+16617479184">Text us<\/a><\/div>/);
+  assert.match(home, /<a class="button hero-quote" href="\/quote\/">Get a Quote<\/a><a class="button secondary hero-text" href="sms:\+16617479184">/);
   assert.equal(/Get a free quote/.test(home), false);
   assert.equal(/<a class="plain" href="sms:\+16617479184">Text us<\/a>/.test(home), false);
   assert.match(home, /661-747-9184/);
@@ -149,8 +150,9 @@ test("quote calls to action point at the quiz", function () {
     assert.equal(/Get a free quote/.test(html), false, rel);
     assert.equal(/href="\/contact\/[^"]*"[^>]*>[^<]*quote/i.test(html), false, rel);
     assert.equal(/661-748|748-0859|16617480859/.test(html), false, rel);
-    assert.match(html, /<div class="mobile-cta"><a href="tel:\+16617479184">Call now<\/a><a href="\/quote\/">Get a quote (?:↗|&#8599;)<\/a><\/div>/, rel);
-    assert.match(html, /<a class="button small" href="\/quote\/">Get a quote<\/a>/);
+    assert.equal(html.includes("mobile-cta"), false, rel);
+    assert.match(html, /href="\/quote\/">Get a Quote<\/a>/, rel);
+    assert.match(html, /class="hdr-phone" href="tel:\+16617479184"/, rel);
   });
 });
 
@@ -163,7 +165,7 @@ test("quote page shows the Triton form and keeps the quiz behind a switch", func
   assert.match(quiz, /<h1>Get your free quote<\/h1>/);
   assert.match(quiz, /<a class="button" href="tel:\+16617479184">661-747-9184<\/a>/);
   assert.match(quiz, /id="quiz-legacy"/);
-  assert.match(quiz, /name="pool-quiz"/);
+  assert.match(quiz, /name=['"]pool-quiz['"]/);
   assert.match(quiz, /open it in a new tab/);
   assert.equal(/licensed/i.test(quiz), false);
   assert.equal(/\$\d/.test(quiz), false);

@@ -7,7 +7,7 @@ const root = path.join(__dirname, "..");
 
 test("zip map popup is capped, scrollable, and keeps the ZIP description", function () {
   var js = fs.readFileSync(path.join(root, "assets/map/service-map.js"), "utf8");
-  var css = fs.readFileSync(path.join(root, "style.css"), "utf8");
+  var css = fs.readFileSync(path.join(root, "theme-v15.css"), "utf8");
   var geo = fs.readFileSync(path.join(root, "assets/map/weekly-service-zips.geojson"), "utf8");
   assert.match(js, /maxWidth/);
   assert.match(js, /maxHeight:\s*160/);

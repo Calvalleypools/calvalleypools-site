@@ -56,16 +56,27 @@
     if (!el) return;
     var pr = el.getBoundingClientRect();
     var mr = box.getBoundingClientRect();
-    var roomX = mr.width - pr.width;
-    var roomY = mr.height - pr.height;
-    var padL = roomX > 60 ? 48 : 8;
-    var padT = roomY > 90 ? 74 : 8;
+    var pad = 8;
     var dx = 0;
     var dy = 0;
-    if (pr.left < mr.left + padL) dx = pr.left - (mr.left + padL);
-    else if (pr.right > mr.right - 8) dx = pr.right - (mr.right - 8);
-    if (pr.top < mr.top + padT) dy = pr.top - (mr.top + padT);
-    else if (pr.bottom > mr.bottom - 8) dy = pr.bottom - (mr.bottom - 8);
+    if (pr.left < mr.left + pad) dx = pr.left - (mr.left + pad);
+    else if (pr.right > mr.right - pad) dx = pr.right - (mr.right - pad);
+    if (pr.top < mr.top + pad) dy = pr.top - (mr.top + pad);
+    else if (pr.bottom > mr.bottom - pad) dy = pr.bottom - (mr.bottom - pad);
+    var zoom = box.querySelector(".leaflet-control-zoom");
+    if (zoom) {
+      var zr = zoom.getBoundingClientRect();
+      var gap = 12;
+      var top = pr.top - dy;
+      var bottom = pr.bottom - dy;
+      var left = pr.left - dx;
+      var right = pr.right - dx;
+      var hits = right > zr.left && left < zr.right && bottom > zr.top && top < zr.bottom + gap;
+      if (hits) {
+        var need = zr.bottom + gap - top;
+        if (need > 0 && bottom + need <= mr.bottom - pad) dy -= need;
+      }
+    }
     if (dx || dy) map.panBy([dx, dy], { animate: false });
   }
 
@@ -113,16 +124,16 @@
             maxHeight: 160,
             autoPan: true,
             keepInView: true,
-            autoPanPaddingTopLeft: [8, 74],
+            autoPanPaddingTopLeft: [8, 90],
             autoPanPaddingBottomRight: [12, 16],
             className: "cv-map-popup"
           });
           shape.on("popupopen", function (event) {
             shape.closeTooltip();
-            requestAnimationFrame(function () {
+            setTimeout(function () {
               nudgePopup(map, event.popup, box);
               shape.closeTooltip();
-            });
+            }, 40);
           });
           shape.on("tooltipopen", function () {
             if (shape.isPopupOpen && shape.isPopupOpen()) shape.closeTooltip();
