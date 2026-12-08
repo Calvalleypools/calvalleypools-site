@@ -23,4 +23,10 @@ https://www.calvalleypools.com/* https://calvalleypools.com/:splat 301!
 /netlify/* /404/index.html 404!
 /tests/* /404/index.html 404!
 
+# Facebook ads quote page. Both slash forms serve the page. The rewrite keeps
+# the request URL, including ?utm_source=meta and any other query string.
+# /quote/ itself is not listed here.
+/quote/facebook /quote/facebook/index.html 200
+/quote/facebook/ /quote/facebook/index.html 200
+
 /* /404/index.html 404

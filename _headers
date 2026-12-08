@@ -1,4 +1,8 @@
 # Thank-you pages stay out of search. /quote is public.
+# /quote/facebook/ is the ads landing page and stays out of search.
+/quote/facebook*
+  X-Robots-Tag: noindex, nofollow
+
 /thanks-in-*
   X-Robots-Tag: noindex, nofollow
 
