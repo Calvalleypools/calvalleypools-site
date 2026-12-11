@@ -29,4 +29,10 @@ https://www.calvalleypools.com/* https://calvalleypools.com/:splat 301!
 /quote/facebook /quote/facebook/index.html 200
 /quote/facebook/ /quote/facebook/index.html 200
 
+# Facebook ads thank-you. Triton redirects the embedded form here.
+# Both slash forms serve the page and keep the query string.
+# /quote/facebook/ itself is not listed here.
+/quote/facebook/thanks /quote/facebook/thanks/index.html 200
+/quote/facebook/thanks/ /quote/facebook/thanks/index.html 200
+
 /* /404/index.html 404
