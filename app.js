@@ -2,7 +2,8 @@ document.querySelector('.menu').addEventListener('click',function(){let open=thi
 const currentPath=location.pathname;document.querySelectorAll('header nav a').forEach(a=>{const h=a.getAttribute('href');if(h===currentPath||(h.length>1&&h.startsWith('/')&&currentPath.startsWith(h)))a.setAttribute('aria-current','page')});
 
 /* google-ads-start
- * The Google tag (GTM-PVFHC29N plus AW-18485766053) is in each page head.
+ * The Google tag is in each page head. GA4 (G-PW0J1YCV66 via GTM-PVFHC29N) loads
+ * only on calvalleypools.com and www.calvalleypools.com. Ads AW-18485766053 still loads.
  * This only records the quiz conversion. The page head loads the Google tag once.
  * send_to is GOOGLE_ADS_ID + "/" + QUIZ_CONVERSION_LABEL.
  * The conversion fires only on quiz thank-you pages, once per browser session.

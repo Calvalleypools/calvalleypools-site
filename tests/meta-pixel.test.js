@@ -21,7 +21,7 @@ const htmlFiles = walk(root, []);
 
 test("every html page has the Meta Pixel base code and noscript image", function () {
   assert.ok(htmlFiles.length > 40);
-  var google = "<head><script async src=\"https://www.googletagmanager.com/gtag/js?id=GTM-PVFHC29N\"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','GTM-PVFHC29N');gtag('config','AW-18485766053');</script>";
+  var google = "<head><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}(function(){var h=location.hostname,p=h==='calvalleypools.com'||h==='www.calvalleypools.com',s=document.createElement('script');if(!p)window['ga-disable-G-PW0J1YCV66']=true;s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+(p?'GTM-PVFHC29N':'AW-18485766053');(document.head||document.documentElement).appendChild(s);gtag('js',new Date());if(p)gtag('config','GTM-PVFHC29N');gtag('config','AW-18485766053');})();</script>";
   htmlFiles.forEach(function (file) {
     var html = fs.readFileSync(file, "utf8");
     var rel = path.relative(root, file);
