@@ -87,7 +87,7 @@ test("the quiz conversion still fires once when the page tag defined gtag", func
 });
 
 test("every html page has one Google tag immediately after head", function () {
-  var snippet = "<head><script async src=\"https://www.googletagmanager.com/gtag/js?id=GTM-PVFHC29N\"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','GTM-PVFHC29N');gtag('config','AW-18485766053');</script>";
+  var snippet = "<head><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}(function(){var h=location.hostname,p=h==='calvalleypools.com'||h==='www.calvalleypools.com',s=document.createElement('script');if(!p)window['ga-disable-G-PW0J1YCV66']=true;s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+(p?'GTM-PVFHC29N':'AW-18485766053');(document.head||document.documentElement).appendChild(s);gtag('js',new Date());if(p)gtag('config','GTM-PVFHC29N');gtag('config','AW-18485766053');})();</script>";
   var files = [];
   function walk(dir) {
     fs.readdirSync(dir, { withFileTypes: true }).forEach(function (entry) {
