@@ -35,4 +35,9 @@ https://www.calvalleypools.com/* https://calvalleypools.com/:splat 301!
 /quote/facebook/thanks /quote/facebook/thanks/index.html 200
 /quote/facebook/thanks/ /quote/facebook/thanks/index.html 200
 
+# Direct mail postcard. Both slash forms serve the page. The rewrite keeps
+# the request URL, including any query string. /quote/ itself is not listed here.
+/postcard /postcard/index.html 200
+/postcard/ /postcard/index.html 200
+
 /* /404/index.html 404
